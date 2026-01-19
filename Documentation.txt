@@ -1,0 +1,111 @@
+## ✅ express-validator
+
+### 📦 What is express-validator?
+
+* A **middleware validation library** from npm
+* Used to **validate incoming request data** in Express
+
+---
+
+## 🔹 `body`, `query`, `param`
+
+* `body()` → validates `req.body`
+* `query()` → validates `req.query`
+* `param()` → validates `req.params`
+
+```js
+body("mrp").notEmpty().withMessage("MRP is required")
+```
+
+👉 Means: *Validate `req.body.mrp`*
+
+---
+
+## 🔹 Writing Validations
+
+### Single validation (can write in route)
+
+```js
+app.post("/add", body("name").notEmpty(), controller);
+```
+
+### Multiple validations (recommended → use array)
+
+```js
+export const addProductValidation = [
+  body("mrp").notEmpty(),
+  body("sp").isFloat({ gt: 0 })
+];
+```
+
+---
+
+## 🔹 Where are errors stored?
+
+* Validators **do NOT stop the request**
+* They **store errors internally on the request object**
+* Each request has its **own error bucket**
+
+> (Internally like `req._validationErrors` — you never access this)
+
+---
+
+## 🔹 `validationResult(req)`
+
+```js
+import { validationResult } from "express-validator";
+```
+
+### What it does:
+
+* Collects **all validation errors** from the request
+* Returns a **Result object**
+
+---
+
+## 🔹 Error object example
+
+```js
+[
+  {
+    value: "",
+    msg: "MRP is required",
+    param: "mrp",
+    location: "body"
+  },
+  {
+    value: -10,
+    msg: "SP must be greater than zero",
+    param: "sp",
+    location: "body"
+  }
+]
+```
+
+---
+
+## 🔹 Using `validationResult`
+
+```js
+const errors = validationResult(req);
+
+if (!errors.isEmpty()) {
+  return res.status(400).json({
+    success: false,
+    reason: errors.array()[0].msg
+  });
+}
+```
+
+### Meaning:
+
+> **If any validation fails → stop request → send error message**
+
+---
+
+## 🔹 Why `req` is passed?
+
+* Express handles **many requests at once**
+* Errors must belong to the **correct request**
+* Each request has its **own validation data**
+
